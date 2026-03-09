@@ -3,31 +3,36 @@ import java.util.*;
 public class HostelFeeCalculator {
 
     private final FakeBookingRepo repo;
+    private final PricingFactory factory;
 
-    public HostelFeeCalculator(FakeBookingRepo repo) {
+    public HostelFeeCalculator(FakeBookingRepo repo, PricingFactory factory) {
         this.repo = repo;
+        this.factory = factory;
     }
 
     public void process(BookingRequest req) {
 
-        // Room pricing (no switch here anymore)
-        RoomPricing roomPricing = RoomPricingFactory.create(req.roomType);
-        Money monthly = roomPricing.monthly();
+        List<PricingComponent> components = new ArrayList<>();
 
-        // Add-on pricing (no branching here anymore)
+        // Room pricing (int type)
+        components.add(factory.room(req.roomType));
+
+        // Add-ons
         for (AddOn addOn : req.addOns) {
-            AddOnPricing pricing = AddOnPricingFactory.create(addOn);
-            monthly = monthly.plus(pricing.monthly());
+            components.add(factory.addOn(addOn));
         }
 
-        Money deposit = new Money(5000.00);
+        Money monthly = new Money(0.0);
+        Money deposit = new Money(0.0);
 
-        // Printing separated
+        for (PricingComponent component : components) {
+            monthly = monthly.plus(component.monthlyPrice());
+            deposit = deposit.plus(component.deposit());
+        }
+
         ReceiptPrinter.print(req, monthly, deposit);
 
-        // Deterministic booking ID (must stay identical)
         String bookingId = "H-" + (7000 + new Random(1).nextInt(1000));
-
         repo.save(bookingId, req, monthly, deposit);
     }
 }

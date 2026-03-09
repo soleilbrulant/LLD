@@ -1,10 +1,9 @@
-import java.util.*;
-
 public class CreditsRule implements EligibilityRule {
-
-    public void evaluate(StudentProfile s, List<String> reasons) {
-        if (s.earnedCredits < 20) {
-            reasons.add("credits below 20");
+    @Override
+    public String evaluate(StudentProfile profile) {
+        if (profile.earnedCredits < 20) {
+            return "credits below 20";
         }
+        return null;
     }
 }

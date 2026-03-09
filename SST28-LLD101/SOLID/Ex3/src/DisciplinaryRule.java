@@ -1,10 +1,9 @@
-import java.util.*;
-
 public class DisciplinaryRule implements EligibilityRule {
-
-    public void evaluate(StudentProfile s, List<String> reasons) {
-        if (s.disciplinaryFlag != LegacyFlags.NONE) {
-            reasons.add("disciplinary flag present");
+    @Override
+    public String evaluate(StudentProfile profile) {
+        if (profile.disciplinaryFlag != LegacyFlags.NONE) {
+            return "disciplinary flag present";
         }
+        return null;
     }
 }

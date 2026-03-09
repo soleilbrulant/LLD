@@ -1,10 +1,9 @@
-import java.util.*;
-
 public class AttendanceRule implements EligibilityRule {
-
-    public void evaluate(StudentProfile s, List<String> reasons) {
-        if (s.attendancePct < 75) {
-            reasons.add("attendance below 75");
+    @Override
+    public String evaluate(StudentProfile profile) {
+        if (profile.attendancePct < 75) {
+            return "attendance below 75";
         }
+        return null;
     }
 }
